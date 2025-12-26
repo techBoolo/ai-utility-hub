@@ -14,29 +14,48 @@ st.set_page_config(
     layout="centered"
 )
 
+def check_services():
+    """Checks the health of the backend and Ollama service."""
+    try:
+        response = httpx.get(f"{BACKEND_URL}/health", timeout=3.0)
+        if response.status_code == 200:
+            return True, "All systems operational"
+        else:
+            error_msg = response.json().get("message", "Unknown error")
+            return False, f"Service Issue: {error_msg}"
+    except Exception:
+        return False, "Backend service is offline. Please start the FastAPI server."
+
 def fetch_tools():
     """Fetches the list of available tools from the backend."""
     try:
         response = httpx.get(f"{BACKEND_URL}/tools", timeout=5.0)
         if response.status_code == 200:
             return response.json()
-        else:
-            st.error(f"Failed to fetch tools. Backend returned status: {response.status_code}")
-            return []
+        return []
     except Exception as e:
         logger.error(f"Error fetching tools: {e}")
-        st.error("Could not connect to the backend service. Make sure it's running.")
         return []
 
 def main():
     st.title("🤖 Modular AI Utility Hub")
     st.markdown("___")
 
-    # Fetch tools on startup
+    # Initial Health Check
+    is_healthy, status_msg = check_services()
+    
+    if not is_healthy:
+        st.error(status_msg)
+        if "Ollama" in status_msg:
+            st.info("💡 Make sure Ollama is running and you have pulled the `llama3.1` model.")
+        st.button("Submit", disabled=True, use_container_width=True)
+        return
+
+    # Fetch tools if healthy
     tools = fetch_tools()
 
     if not tools:
-        st.warning("No tools available. Please check the backend connection.")
+        st.warning("No tools configured in the backend.")
         return
 
     # Tool Selection
@@ -47,10 +66,10 @@ def main():
         index=0
     )
 
-    # Find the selected tool object to get the example placeholder
+    # Find the selected tool object
     selected_tool = next(t for t in tools if t["label"] == selected_label)
 
-    st.markdown(f"**Description:** {selected_label} powered by Llama 3.1")
+    st.success(f"✅ System Ready: {selected_label} mode active.")
 
     # User Input
     user_input = st.text_area(
