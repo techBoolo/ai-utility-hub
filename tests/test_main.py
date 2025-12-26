@@ -69,3 +69,35 @@ def test_get_tools_id_check():
     ids = [t["id"] for t in response.json()]
     assert "email_rewriter" in ids
     assert "summarizer" in ids
+
+def test_generate_success():
+    """Verify that /generate correctly streams chunks from mocked Ollama."""
+    mock_chunks = [
+        '{"message": {"content": "Hello"}, "done": false}\n',
+        '{"message": {"content": " world"}, "done": true}\n'
+    ]
+    
+    with patch("httpx.AsyncClient.stream") as mock_stream:
+        # Define an async generator to simulate aiter_lines
+        from unittest.mock import MagicMock
+        async def mock_aiter_lines():
+            for line in mock_chunks:
+                yield line
+
+        mock_resp = AsyncMock()
+        mock_resp.status_code = 200
+        mock_resp.aiter_lines = MagicMock(return_value=mock_aiter_lines())
+        mock_stream.return_value.__aenter__.return_value = mock_resp
+        
+        response = client.post("/generate", json={"tool_id": "summarizer", "user_input": "test"})
+        
+        assert response.status_code == 200
+        # Check the actual content of the stream
+        content = b"".join([chunk for chunk in response.iter_bytes()]).decode()
+        assert content == "Hello world"
+
+def test_generate_invalid_tool():
+    """Verify that /generate returns 404 for an invalid tool_id."""
+    response = client.post("/generate", json={"tool_id": "non_existent", "user_input": "test"})
+    assert response.status_code == 404
+    assert "not found" in response.json()["error"]
