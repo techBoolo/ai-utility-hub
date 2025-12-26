@@ -64,7 +64,33 @@ def main():
         if not user_input.strip():
             st.warning("Please enter some text before submitting.")
         else:
-            st.info("Streaming integration coming in the next step!")
+            try:
+                # Prepare placeholder for streaming output
+                st.markdown("### AI Response")
+                response_placeholder = st.empty()
+                full_response = ""
+
+                # Call the backend generation endpoint with a stream context
+                with httpx.stream(
+                    "POST",
+                    f"{BACKEND_URL}/generate",
+                    json={"tool_id": selected_tool["id"], "user_input": user_input},
+                    timeout=None
+                ) as response:
+                    if response.status_code == 200:
+                        for chunk in response.iter_text():
+                            full_response += chunk
+                            response_placeholder.markdown(full_response + "▌")
+                        
+                        # Remove the cursor at the end
+                        response_placeholder.markdown(full_response)
+                    else:
+                        error_data = response.read().decode()
+                        st.error(f"Error during generation: {error_data}")
+                        
+            except Exception as e:
+                logger.error(f"Streaming error: {e}")
+                st.error(f"Connectivity error: {str(e)}")
 
     st.markdown("___")
     st.caption("Powered by Ollama (Llama 3.1) & FastAPI")
