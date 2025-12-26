@@ -1,7 +1,7 @@
 import json
 import os
 from typing import List
-from .models import ToolConfig
+from app.models import ToolConfig
 
 # Path to the configuration file relative to this script
 CONFIG_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "config", "functionalities.json"))

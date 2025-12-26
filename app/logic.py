@@ -1,5 +1,5 @@
 from typing import Dict, Any
-from .utils import load_config
+from app.utils import load_config
 
 def format_ollama_request(tool_id: str, user_input: str) -> Dict[str, Any]:
     """

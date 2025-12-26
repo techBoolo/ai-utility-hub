@@ -5,9 +5,9 @@ from typing import List
 from fastapi import FastAPI, Response, status, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from .utils import load_config
-from .models import ToolPublic
-from .logic import format_ollama_request
+from app.utils import load_config
+from app.models import ToolPublic
+from app.logic import format_ollama_request
 
 app = FastAPI(title="Modular AI Utility Hub - Backend")
 
