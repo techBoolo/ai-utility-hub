@@ -9,6 +9,21 @@ A local-first, web-based productivity application that provides specialized AI a
 -   **Local First:** All processing happens on your machine for maximum privacy.
 -   **Service Monitoring:** Built-in health checks for both the FastAPI backend and Ollama.
 
+## 🛠 Technical Stack
+
+-   **Frontend:** Streamlit (Python UI)
+-   **Backend:** FastAPI (Asynchronous Python API)
+-   **HTTP Client:** HTTPX (for streaming AI responses)
+-   **Package Manager:** [UV](https://github.com/astral-sh/uv)
+-   **Model Runner:** Ollama (Llama 3.1)
+-   **Testing:** Pytest with AsyncMock
+
+## 🔒 Security & Privacy
+
+-   **Local Execution:** No data leaves your machine. All AI processing is performed locally via Ollama.
+-   **Statelessness:** The application does not store your inputs or AI responses on disk.
+-   **Filtered Discovery:** The backend separates sensitive logic (system prompts) from the public UI.
+
 ## 🛠 Prerequisites
 
 1.  **Python 3.12+** (Managed with `uv` recommended).
