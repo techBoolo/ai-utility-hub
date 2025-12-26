@@ -41,7 +41,7 @@ uv sync
 ### 2. Start the Backend (FastAPI)
 In one terminal, run:
 ```bash
-PYTHONPATH=. uv run python app/main.py
+uv run python app/main.py
 ```
 The backend will start at `http://localhost:8000`.
 
@@ -55,7 +55,7 @@ The UI will open in your browser automatically.
 ## 🧪 Testing
 Run the comprehensive test suite with:
 ```bash
-PYTHONPATH=. uv run pytest
+uv run pytest
 ```
 
 ## 📂 Structure

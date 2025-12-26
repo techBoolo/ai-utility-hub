@@ -1,7 +1,12 @@
 import logging
 import json
 import httpx
+import os
+import sys
 from typing import List
+
+# Ensure the project root is in sys.path for absolute imports
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from fastapi import FastAPI, Response, status, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
