@@ -1,6 +1,9 @@
 from fastapi import FastAPI, Response, status
 import httpx
 import logging
+from typing import List
+from .utils import load_config
+from .models import ToolPublic
 
 app = FastAPI(title="Modular AI Utility Hub - Backend")
 
@@ -44,6 +47,19 @@ async def health_check(response: Response):
             "status": "error",
             "message": "Internal server error"
         }
+
+@app.get("/tools", response_model=List[ToolPublic])
+async def get_tools():
+    """
+    Returns a list of available AI tools with public info only.
+    """
+    try:
+        tools = load_config()
+        # Convert ToolConfig to ToolPublic automatically via Pydantic model validation
+        return [ToolPublic(id=t.id, label=t.label, example=t.example) for t in tools]
+    except Exception as e:
+        logger.error(f"Error loading tools: {e}")
+        return []
 
 if __name__ == "__main__":
     import uvicorn

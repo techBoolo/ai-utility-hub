@@ -46,3 +46,26 @@ def test_health_check_ollama_error_status():
         assert response.status_code == 503
         assert response.json()["status"] == "error"
         assert "Ollama returned status code: 500" in response.json()["message"]
+
+def test_get_tools_success():
+    """Verify that /tools returns the correct public tool information."""
+    response = client.get("/tools")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 2
+    
+    # Check first tool structure
+    tool = data[0]
+    assert "id" in tool
+    assert "label" in tool
+    assert "example" in tool
+    # SECURITY CHECK: Ensure system_prompt is NOT present
+    assert "system_prompt" not in tool
+
+def test_get_tools_id_check():
+    """Verify specific tool IDs are present in the response."""
+    response = client.get("/tools")
+    ids = [t["id"] for t in response.json()]
+    assert "email_rewriter" in ids
+    assert "summarizer" in ids
