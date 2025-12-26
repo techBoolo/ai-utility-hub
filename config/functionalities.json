@@ -1,0 +1,14 @@
+[
+    {
+        "id": "email_rewriter",
+        "label": "Email Rewriter",
+        "system_prompt": "You are a professional editor. Rewrite the following email to be more polished, clear, and professional while maintaining its original intent.",
+        "example": "Subject: meeting\n\nHey, I can't come to the meeting tomorrow. Sorry."
+    },
+    {
+        "id": "summarizer",
+        "label": "Text Summarizer",
+        "system_prompt": "You are an expert at condensing information. Summarize the text provided by the user into 3 concise bullet points.",
+        "example": "Paste the long text you want summarized here..."
+    }
+]
